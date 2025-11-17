@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Surat Rekomendasi — Dinas Pariwisata Kota Denpasar</title>
+
+  <!-- jsPDF -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <!-- html2canvas -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 40px;
+      color: #000;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: auto;
+    }
+
+    /* ================================
+     AREA PREVIEW (A4)
+     ================================ */
+    #previewDoc {
+      width: 210mm;
+      min-height: 297mm;
+      background: #fff;
+      padding: 20mm 20mm 25mm 25mm;
+      border: 1px solid #ccc;
+      box-sizing: border-box;
+    }
+
+    /* ================================
+     KOP SURAT
+     ================================ */
+    .kop {
+      display: flex;
+      width: 100%;
+      align-items: center;
+    }
+
+    .kop-left img {
+      height: 85px;
+    }
+
+    .kop-right img {
+      height: 80px;
+    }
+
+    .kop-center {
+      text-align: center;
+      flex-grow: 1;
+      line-height: 1.15;
+    }
+
+    .kop-center .line1 {
+      font-size: 14px;
+      font-weight: bold;
+      margin-top: 4px;
+    }
+
+    .kop-center .line2 {
+      font-size: 20px;
+      font-weight: bold;
+    }
+
+    .kop-center .line3 {
+      font-size: 14px;
+      font-weight: bold;
+      margin-top: 2px;
+    }
+
+    .kop-center .alamat {
+      font-size: 10px;
+      margin-top: 4px;
+    }
+
+    .double-line {
+      border: 0;
+      border-top: 3px solid #000;
+      margin-top: 8px;
+    }
+
+    .double-line::after {
+      content: "";
+      display: block;
+      border-top: 1px solid #000;
+      margin-top: 2px;
+    }
+
+    /* ================================
+     SURAT
+     ================================ */
+    .date {
+      text-align: right;
+      margin-top: 15px;
+      margin-bottom: 20px;
+      font-size: 12px;
+    }
+
+    .meta dt {
+      float: left;
+      width: 70px;
+      font-weight: bold;
+    }
+
+    .meta dd {
+      margin-left: 80px;
+      margin-bottom: 6px;
+    }
+
+    .to {
+      margin-top: 16px;
+      font-size: 12px;
+    }
+
+    .body {
+      margin-top: 20px;
+      font-size: 12px;
+      line-height: 1.5;
+      text-align: justify;
+    }
+
+    .body p {
+      text-indent: 25px;
+      margin-bottom: 12px;
+    }
+
+    /* ================================
+     TANDA TANGAN
+     ================================ */
+
+    .signature {
+      margin-top: 40px;
+      text-align: right;
+      font-size: 12px;
+    }
+
+    .signature img {
+      width: 0px;
+      margin-top:0px;
+    }
+
+    .signature .name {
+      margin-top: 100px;
+      /* jarak 3 spasi antara jabatan dan nama */
+      font-weight: bold;
+    }
+
+    .small-footer {
+      margin-top: 40px;
+      font-size: 10px;
+      text-align: left;
+    }
+
+    /* INPUT */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .single {
+      margin-bottom: 10px;
+    }
+
+    input,
+    textarea {
+      width: 100%;
+      padding: 6px;
+      box-sizing: border-box;
+    }
+
+    button {
+      padding: 10px 14px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      background: #007bff;
+      color: #fff;
+    }
+
+    button.secondary {
+      background: #444;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+
+    <h2 style="text-align:center; margin-bottom:30px;">
+      Surat Digital
+    </h2>
+    <h2 style="text-align:center; margin-bottom:15px;">
+      UPTD Pusat Pelayanan Ekonomi Kreatif Kelas A
+    </h2>
+    <h2 style="text-align:center; margin-bottom:15px;">
+      Dinas Pariwisata Kota Denpasar
+    </h2>
+
+    <!-- ============================ -->
+    <!--  Upload Logo -->
+    <!-- ============================ -->
+    <div style="display:flex; gap:10px; margin-bottom:20px;">
+      <div>
+        <label>Logo Kiri</label>
+        <input id="leftLogo" type="file" accept="image/*">
+      </div>
+      <div>
+        <label>Logo Tengah (opsional bila ingin pakai gambar)</label>
+        <input id="centerLogo" type="file" accept="image/*">
+      </div>
+      <div>
+        <label>Logo Kanan</label>
+        <input id="rightLogo" type="file" accept="image/*">
+      </div>
+    </div>
+
+    <!-- ============================ -->
+    <!-- FORM -->
+    <!-- ============================ -->
+    <div class="form-grid">
+
+      <div class="single">
+        <label>Tempat</label>
+        <input id="tempat" type="text" value="Denpasar">
+      </div>
+
+      <div class="single">
+        <label>Tanggal</label>
+        <input id="tanggalBiasa" type="text" value="Buda Pon Sungsang 12 November 2025">
+      </div>
+
+      <div class="single">
+        <label>Nomor</label>
+        <input id="nomor" type="text" value="B/000.1.4/254/DISPAR KOTA">
+      </div>
+      <style>
+        .meta dt {
+          font-size: 12px;
+          font-weight: normal;
+        }
+
+        .meta dd {
+          font-size: 12px;
+        }
+      </style>
+
+      <div class="single">
+        <label>Sifat</label>
+        <input id="sifat" type="text" value="Biasa">
+      </div>
+
+      <div class="single">
+        <label>Lampiran</label>
+        <input id="lampiran" type="text" value="-">
+      </div>
+
+      <div class="single">
+        <label>Hal</label>
+        <input id="hal" type="text" value="Rekomendasi Persetujuan Penggunaan Ruangan">
+      </div>
+
+      <div class="single" style="grid-column:1/3;">
+        <label>Yth</label>
+        <input id="yth" type="text" value="Ketua Jurusan Administrasi Bisnis Politeknik Negeri Bali">
+      </div>
+
+      <div class="single" style="grid-column:1/3;">
+        <label>Dasar Surat dan Isi</label>
+        <textarea id="isiTempatTujuan" rows="3">Berdasarkan surat dari Politeknik Negeri Bali perihal Permohonan
+Penggunaan Ruang/Tempat dalam rangka Acara Seminar Nasional Jurusan
+Administrasi Bisnis Politeknik Negeri Bali, maka dapat kami sampaikan bahwa
+penggunaan ruangan dalam rangka kegiatan dimaksud dapat disetujui. Adapun waktu
+pelaksanaan acara dapat disetujui adalah pada hari Sabtu/15 November 2025,
+bertempat di Ruang Pertunjukan Taksu.</textarea>
+      </div>
+
+      <div class="single" style="grid-column:1/3;">
+        <label>Penutup</label>
+        <textarea id="alasanRekomendasi" rows="3">Berkenaan dengan hal tersebut, dipersilahkan kepada Pemohon untuk
+melengkapi administrasi rekomendasi perizinan dari pihak berwajib dan dapat
+mempergunakan ruangan dimaksud sesuai waktunya dengan memperhatikan aturan yg
+berlaku serta menjaga kebersihan, ketertiban dan fasilitas yang ada.
+Dalam upaya untuk meningkatkan kualitas pelayanan di Gedung DNA, kami
+mohon untuk mengisi Survey Kepuasan Masyarakat (SKM). Demikian yang dapat kami
+sampaikan, atas perhatian dan kerjasamanya diucapkan terima kasih.</textarea>
+      </div>
+
+      <div class="single">
+        <label>Nama Pejabat</label>
+        <input id="namaPejabat" type="text" value="Ni Luh Putu Riyastiti, SS., M.Par.">
+      </div>
+
+      <div class="single">
+        <label>Jabatan</label>
+        <input id="jabatan" type="text" value="Kepala Dinas Pariwisata Kota Denpasar">
+      </div>
+
+      <div class="single">
+        <label>Pangkat</label>
+        <input id="pangkat" type="text" value="Pembina Tingkat I">
+      </div>
+
+      <div class="single">
+        <label>NIP</label>
+        <input id="nip" type="text" value="197001011990032001">
+      </div>
+
+      <div class="single" style="grid-column:1/3;">
+        <label>Tembusan Yth</label>
+        <input id="tembusanYth" type="text" value="Perbekel Desa Dauh Puri Kaja">
+      </div>
+
+    </div>
+
+    <div style="margin-top:15px;">
+      <button onclick="renderPreview()">Preview Surat</button>
+      <button class="secondary" onclick="generatePDF()">Generate PDF</button>
+    </div>
+
+    <!-- ============================ -->
+    <!-- PREVIEW SURAT -->
+    <!-- ============================ -->
+    <div id="previewArea" style="margin-top:25px;">
+      <div id="previewDoc"></div>
+    </div>
+
+  </div>
+
+  <script>
+    /* --------------------------------------------------------------
+       Placeholder SVG jika user tidak mengupload logo
+    -------------------------------------------------------------- */
+    function svgToDataURL(svg) { return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); }
+
+    const leftPlaceholder = svgToDataURL(`
+  <svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'>
+    <rect width='100%' height='100%' fill='white'/>
+    <circle cx='100' cy='80' r='40' fill='#0b62a4'/>
+  </svg>`);
+
+    const rightPlaceholder = svgToDataURL(`
+  <svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'>
+    <rect width='100%' height='100%' fill='white'/>
+    <text x='50%' y='100' font-size='20' text-anchor='middle'>Denpasar</text>
+  </svg>`);
+
+    /* File upload reader */
+    let leftData = null, centerData = null, rightData = null;
+    function readFile(file, cb) {
+      if (!file) { cb(null); return; }
+      const r = new FileReader();
+      r.onload = e => cb(e.target.result);
+      r.readAsDataURL(file);
+    }
+    document.getElementById('leftLogo').onchange = e => readFile(e.target.files[0], v => leftData = v);
+    document.getElementById('centerLogo').onchange = e => readFile(e.target.files[0], v => centerData = v);
+    document.getElementById('rightLogo').onchange = e => readFile(e.target.files[0], v => rightData = v);
+
+    /* --------------------------------------------------------------
+       LOCAL STORAGE: Simpan dan Muat Data Form
+    -------------------------------------------------------------- */
+    const formIds = ['tempat', 'tanggalBiasa', 'nomor', 'sifat', 'lampiran', 'hal', 'yth', 'isiTempatTujuan', 'alasanRekomendasi', 'namaPejabat', 'jabatan', 'pangkat', 'nip', 'tembusanYth'];
+
+    // Muat data dari localStorage saat halaman load
+    window.addEventListener('load', () => {
+      formIds.forEach(id => {
+        const value = localStorage.getItem(id);
+        if (value !== null) {
+          document.getElementById(id).value = value;
+        }
+      });
+      renderPreview(); // Render preview setelah muat data
+    });
+
+    // Simpan data ke localStorage saat input berubah
+    formIds.forEach(id => {
+      document.getElementById(id).addEventListener('input', () => {
+        localStorage.setItem(id, document.getElementById(id).value);
+      });
+    });
+
+    /* --------------------------------------------------------------
+       RENDER PREVIEW SESUAI FORMAT SURAT ASLI
+    -------------------------------------------------------------- */
+    function renderPreview() {
+      const tempat = document.getElementById('tempat').value;
+      const tanggal = document.getElementById('tanggalBiasa').value;
+      const nomor = document.getElementById('nomor').value;
+      const sifat = document.getElementById('sifat').value;
+      const lampiran = document.getElementById('lampiran').value;
+      const hal = document.getElementById('hal').value;
+      const yth = document.getElementById('yth').value;
+      const isiTempatTujuan = document.getElementById('isiTempatTujuan').value;
+      const alasan = document.getElementById('alasanRekomendasi').value;
+      const nama = document.getElementById('namaPejabat').value;
+      const jabatan = document.getElementById('jabatan').value;
+      const pangkat = document.getElementById('pangkat').value;
+      const nip = document.getElementById('nip').value;
+      const tembusanYth = document.getElementById('tembusanYth').value;
+      const leftImg = leftData || leftPlaceholder;
+      const centerImg = centerData; /* Jika di-upload */
+      const rightImg = rightData || rightPlaceholder;
+      const ttdImg = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAATUAAABiCAYAAAAx40T/AAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAABA1SURBVHhe7d3Pi+PkHwfwz3zvopl6EhGZdMBFpYubuiKdQxfWlBlZEBfaioeFFXdbvKxKqx3Bi9ulRTx4mM6Iwh7UtLjiHuzQrrBzaBF0qrSorDBN8SCeWuqPPyDfw3eSb54naZpm+mMmvl8QmCe/mx+fPHmeJ88saZqmEQCAT/yHHwEAcJIhqAGAryCoAYCvIKgBgK8gqAGAryCoAYCvIKgBgK8gqAGAryCoAYCvIKgBgK8gqAGAryCoAYCvIKgBgK8gqAGAryCoAYCvIKgBgK8gqAGAryCoAYCvIKgBgK8gqAGAryCoAYCvIKgBgK8gqAGAryCoAYCveA5qxWKRlpaWaGlpiZ8EALAwnoMaAMBxhKAGMAWdTocGgwE/eqrmsQ0/QFADOILBYEDhcJhOnz5NDz74IJXLZX6WI5vHNvzEdVAbDAa0s7NDiUSCgsEgZbNZY1o4HKZ0Ou35YPd6PUqn07S8vGyU0xWLRX62E0X/HX74LTDarVu3qNVqGel0Os1Mn4Z5bGMWms0mcx+Ew2HPMWISroLazs4Ora6u0tWrV6lSqZCqqsz0VqtFpVKJkskkLS8v087ODjPdSafTIUmSqFQq0XA45CcDHGv3338/P2rq5rGNeWi1WpRMJmcflLUxUqmURkQTD6lUil+VLVEUmeUEQdBkWdYUReFn1TRN0xRF0WRZNga3vC7nlfk3FQoFfjL4iH6PiKKoNRoNfvJUzGMb09ZutzVZljVJkizxYdT9PQ2OQW17e9sScAqFgqaqqlYoFIzx7XZby+Vylh0fdzM3Gg1m/ng8zs9iYd4ujY/JBq/LeTXJcQDwO/5en2XGwvH18+233zb+FgSB9vb2KJPJ0MrKCjNfKBSi69evU7vdJkEQjPHZbJZ6vR4zr9m3337LpPP5PJMGOC46nQ6Vy2WUj3oUiUQoHo8b6e+//56ZPk0jg1qz2WTKuG7cuEGhUIiZhxcKhWhra4sZ98033zBpJ3ywBFi03d1dCgaDdPr0aUomk0wFGUzmqaeeMv6eZfn5yKDG56Ief/xxJj3K+fPnmfTe3h6TBjgpyuUybWxsWCrG4HgbGdS8CgQCTPrPP/9k0l6Yq4X5J6V5mj40m03LtEmWG6XT6VA6naZwOGwss7y8TLFYbC5V1W7EYjFj32KxGDOtXC5TIpFgms7ozXE6nQ4zr1u9Xo92dnYoFosx69WPy87OjusGo3wTAPP56PV6tLm5yfw+ff+LxaLrbej0Jkr8+oLBICUSCSqXy0wtnSzLlEqlqFAoMOuhCZrvmD8tNJ8bu33hedkGv55ms0npdJqCwaAxfXl5mRKJBO3u7jLz6uz2benwuG9ubjoWLy0MX8im4wvWq9XqyOle8dsYxTyPm0GvHeLHjxtG1Sr1+30tHo9b5ucHSZK0drutaQusKJBl2diuXhjbbrdta6D4IZfL8atzxJ+/UYMgCJbrxw5fmKyfDzfbEQTBOPbjKIqiCYJgWYfdIEmSpqoqvwqGeX6nc23+HYIgaNrhubHbF56Xbejr6ff7zHUxauBbLFSrVdt9Mw+THHe7fZuFkTm1Z599lkl/+OGHTPrfYjAYUCwWo0qlwk+yaLVaFI1Gj9XTq9PpUDQaZRpvjpLP5123IUqn05bcryAIJMsyybLMVBgNh0Pa2NiYODf7999/UywWs2zHznA4pBdffHFsjq1cLlMymTTKdARBoFwuR4VCgQqFAqVSKWZ+VVXpn3/+YcZNw3A4NM7NLMuXOp0Ora6uUr1e5ydZlEolo41pOp2mjY2Nsfs2HA4pGo2OPe5zxUc5M74NWTweN55a88ypmXlZRjvCcnxTFUEQtO3tba3f7xvz9Pt95unP54qcnqzTZn4iS5Jk7JMgCJqiKJb95o8LEWnb29vMOnn8MpIk2eZyG42G5RpyyrHxOTXzsrIsa9Vqlck12eUknPadX38qlWKOh47P2UqSxM/CMK/T6VzbHTfz34VCQatWq7bH0us29GMoCIKWy+WYdbfbbcsbiCAITNtUSZI0RVEsx50/r077pOP3bVYc11ytVpmd0IdUKsUcDK+8/Egvy2gel+NvgnFZbVVVLQGNXJ7wabF7zZAkyfbm1dn9zlHzq6o60br7/T5zA4iiyM9i4PdDH5waarbbbcv+jGK+Zp3m02zW6xSMzfM5nWv+GqTDY20XxHhH2Ya5WMQOH9jcbIe/DpzOq47ft1kZ+fpJRLS+vk6KovCjqVQqMa9jm5ubYwvZT6LPP/+cSW9tbTk2a1lZWaFKpcK8ei2aJElUq9UsFThmkUiEee0aDocjm+J88sknTLpSqTiuOxAI0M2bN420qqojC6V5giBQu92mRCLBTzKEQiGm/ZPTa7b5mn3jjTeYabxQKESSJBnpr7/+mpk+DaIo0sHBAUUiEX7S1Ojn3+m6fe211/hRpCgKZTIZfrRhZWWFuWZUVT02r6COQY2IKJFIULvdJlmW+UmGfD5Pa2trFAwGJ6oR+e2334y/RVFkph0H5jIgURQdby7dysoK3bhxgx+9MOOCju7NN99k0rdv32bSOnNgiMfjrtoWRiIR5vy6DRBu2kYS1/6JDmv5ePy4hx9+mEnbee6554y/3V7Tk/jyyy9dnZujcHP++aAqy7Kra/3RRx9l0vfu3WPS48wqCI4NanT41KrVatRutymXy40MQKqqUj6fJ1EUHauddfv7+8bfwWCQmbZonU6HKSQ15wbGuXLlCj9qIWRZdhV06DAYm8+rXY6n1+sxbbai0Sgz3Yk5QNy5c4eZNorbtpGPPPIIP2os/ka2M+sPyd0E7KNye/694CsTx+Hn/+6775j0tLgKajr9c6hut0u5XM4YbxfkstkshcPhkdG42WwyN84LL7zATF80vsbrySefZNJ+ZH6w2DU4/eOPP5i026BD3FPdbt1H4SbXxeNzbnb++usvfhQcwalTp5iimVm1qJgoqJmZn2LdbpcajYblFbXVatEHH3zAjOv1elQul+nChQvGOEEQ6OLFi8x8i8Z/UeHlxjlpzp07x6T5BxJ/TK5du0axWMzV8NFHHzHLzhufM/v999+ZtB1zjnKWOZ5/i0AgQG+99ZaRrtfrlEgkXD1gJuE5qPEikQjVajVLxUI+nzfKI4rFIomiyLQTEkWR9vb2xr73w/yNKyNptVpUr9ddDdPOnXlhLkJ45513mGk8/k3i+eefZ6aDN5lMhnnLq1QqtLa2Zvn64SimFtR0iUTC8inJrVu3mLROEAS6efPmXMoWAMy9zqiqSolEwpIbpcOAZn6TkCSJ1tfXmXnAu9dff93yVjdNUw9qRESXL19m0j/++CORTYHucDiktbW1iVuaw2zwZUinTp1i0nzBuaqqdNjWceJhEUKhEPMmUalUaHV1ldLpNBWLRSoWixSLxWhtbY354uDjjz82rQWOotfr0dmzZy1fONiVy3tlG9T4D4vd1GSaBQIBpo2P/lF7IpEgTdOo3W4z05PJ5EyqzI+Cr6lxUwZz0v3www9Mmi8S4CsG+IqDk+D8+fNMLmE4HFKpVKJsNkvZbJa52SRJor29PbxJTFE6nWaKIra3t6nf71O322XmOwrboDZroVDI8i0l36hz0e677z4m/dNPPzFpPzJ33Gd+6Oj4nNsvv/zCpI8783eQ+jef/GuQKIoUj8dJURTa399HQJuiXq/HPDRSqRRduXLF8vA8Ktugxl+8X3zxBZMeZzAYMIWsfK0aHdYmmS8oPpewaKFQiKl+5oOwk2nX5ng1ydOP7xQ0HA4z08kmB/7VV18x053wXeLYlWXN0mAwMD4e13txvn79OtVqNea1uNvtGl00wXT9+uuvTPqll15i0tNiG9T4i7fVak10o/K5rieeeIJJ686cOWP87bV7X6+vrW6WM1/Ybj/vGQwGTCHzIqmqSpubm/xoW++99x6THlXb98orrxh/1+t119eF+esRQRCm/nQe5969e0bQfvrpp5EDW4Cff/6ZSfPNbKbFNqiRzbdxFy5ccNWRYLlcZrqKEUVxZM2RueB5XBcnOj5A8tF/FC/L8U+Sl19+2TGH0el06OzZs65/yzzk8/mx/7KwXC4zrwVO5+zixYtMDvbSpUuOx4QOj0upVDLSi8gFmYsT6vU6FYtFV9cznDwjg1oikbAUqEajUePjdXNNWa/Xo93dXYrFYpRMJo3xNINWw4899hiTfvfdd13lurwsF4lELMdgdXWVyuUycyN3Oh0qFosUjUZJVdWp1uQchR58rl69SrFYzJLT1Hvy5c+Z+QN0XiAQoE8//dRIq6pqHBOe3msq/zkV/53pPIRCIeZcZrNZOn36NPNKzPfsGovFEPxOIr7bDrN+v2/blY7bwanLGO0IXZHYda9jHkZ15eJlOb7rnHGD3j2ReZxTFy7Txvd8O+n/bXW7r4qiWJbVtznqfz3SmGuC73rI7nzYcbuc2x6M7QZZlkd232Oez+n4eb3etTlsg/+tbrg97jqv+zapkTk1Onwq7+/vU6FQmKg7HVmWqdFozOw147PPPrOtnRvHy3KBQIDu3LnjajlZlqnVah2r8pqtrS1LY2g7giCM7W7GLJFIULVatVwX+hcE/AfxoihStVqd2TXh1vLyMj/KlXq9fux6NQZ7jkFNl8lk6ODggBRFoVQqZbnBhcNunHO5HLXbbarVajMrBKTDQFOr1ahQKFiq5J14XW5lZYX29/dJURSKx+PMjSyKIqVSKWo0GlSr1Y7lN4KZTIZUVaVcLmc5d7Is0/b2Nh0cHEwccNbX143rIh6PW167JUmiVCpFiqJQt9sdWU43D71ej1ZXV42yvXg87th4WFVVUhSFOV7D4ZDef/9901rhWOKzbm6Zs5JezSs7+m/Cv37C/5iPC/8PRsYxFz/o/zAFJjev+91VTg3gJOt0Okzt7qQVFa+++qrx93Gq2QZ7CGrge3zfePw3rOOYa/r5MkQ4fhYa1PiLy21DzpOM/652GgM4e+ihh5g03zjcyWAwWHgbO78wf5nEl79Ok+eglslkjEJVr5555hkmfe3aNbQJgqnjP8nLZrOu/qv77u6upTH1pK+u8L8HQ7FYZGrEzd27T9uSdpSoNAWxWMzSDQkRUaFQcN28AP7PfDxlWaZarcbP8q806h8Hy7JMDzzwgPHPW+7evUt0+NkeP6+iKMipTaDZbNLa2ho/moiIGo3G7FpI8DUH8zaqga9TA0MYDbWfo6mqOrYBtt3g1PAWRuMb5+qDUwPsaVh4Tk1XLpfp9u3bRt9rly5dwlPRA+TUxtNrQ+/evUvdbtfS1bgoihQMBuncuXMky/Kxakx9knQ6HeY78DNnztDly5dn3pbz2AQ1AIBp8FxRAABwHCGoAYCvIKgBgK8gqAGAryCoAYCvIKgBgK8gqAGAryCoAYCvIKgBgK8gqAGAryCoAYCvIKgBgK8gqAGAryCoAYCvIKgBgK8gqAGAryCoAYCvIKgBgK8gqAGAryCoAYCvIKgBgK8gqAGAryCoAYCvIKgBgK8gqAGAryCoAYCvIKgBgK8gqAGAryCoAYCvIKgBgK8gqAGAr/wXe8IdBnzew7MAAAAASUVORK5CYII="; // pastikan file ada di folder yang sama
+
+
+      document.getElementById('previewDoc').innerHTML = `
+    <div class="kop">
+      <div class="kop-left"><img src="${leftImg}"></div>
+      <div class="kop-center">
+        <div class="line1">ᬧᬾᬫᬾᬭᬶᬦ᭄ᬢᬳ᭄ ᬓᬳᬸᬢ ᬤᬾᬦ᭄ᬧᬵᬲᬲ᭄</div>
+        <div class="line2">PEMERINTAH KOTA DENPASAR</div>
+        <div class="line3">DINAS PARIWISATA</div>
+        <div class="alamat">Jalan Majapahit No.1 Denpasar, Telepon (0361) 8495707</div>
+      </div>
+      <div class="kop-right"><img src="${rightImg}"></div>
+    </div>
+
+    <hr class="double-line">
+
+    <div class="date">${tempat}, ${tanggal}</div>
+
+    <dl class="meta">
+      <dt>Nomor</dt><dd>: ${nomor}</dd>
+      <dt>Sifat</dt><dd>: ${sifat}</dd>
+      <dt>Lampiran</dt><dd>: ${lampiran}</dd>
+      <dt>Hal</dt><dd>: ${hal}</dd>
+    </dl>
+
+    <div class="to">
+      <h>Yth.</h> ${yth}<br>
+      di -<br>
+      Tempat
+    </div>
+
+    <div class="body">
+      <p>${isiTempatTujuan}</p>
+      <p>${alasan}</p>
+    </div>
+
+    <div class="signature">
+      ${jabatan}<br>
+      <div><img src="${ttdImg}" style="width:100px; margin-top:20px;"></div>
+      <div class="name">${nama}</div>
+      <div>${pangkat}</div>
+      <div>NIP. ${nip}</div>
+    </div>
+
+    <div style="margin-top:20px; text-align:left; font-size:12px;">
+      Tembusan :<br>
+      Yth. ${tembusanYth}
+    </div>
+
+    <div class="small-footer">
+      "Semua jenis layanan di Dinas Pariwisata Kota Denpasar tidak dikenakan biaya. Seluruh jajaran Dinas
+Pariwisata berkomitmen tidak menerima pemberian sesuatu dalam bentuk apapun dan bagi penerima
+layanan dilarang memberi sesuatu dalam bentuk apapun. Pengaduan atas ketidaknyamanan layanan
+dapat dilaporkan melalui email pariwisata@denpasarkota.go.id dengan disertai bukti otentik”.
+    </div>`;
+
+    }
+
+    /* --------------------------------------------------------------
+       Generate PDF dari preview
+    -------------------------------------------------------------- */
+    async function generatePDF() {
+      const { jsPDF } = window.jspdf;
+      const preview = document.getElementById('previewDoc');
+
+      // capture preview sebagai canvas
+      const canvas = await html2canvas(preview, { scale: 2 });
+      const imgData = canvas.toDataURL('image/png');
+
+      const pdf = new jsPDF('p', 'mm', 'a4');
+      const pageWidth = pdf.internal.pageSize.getWidth();
+      const pageHeight = pdf.internal.pageSize.getHeight();
+
+      const imgProps = pdf.getImageProperties(imgData);
+      const pdfWidth = pageWidth;
+      const pdfHeight = (imgProps.height * pdfWidth) / imgProps.width;
+
+      // jika tinggi lebih dari halaman, otomatis paginasi
+      if (pdfHeight > pageHeight) {
+        const totalPages = Math.ceil(pdfHeight / pageHeight);
+        for (let i = 0; i < totalPages; i++) {
+          const y = -(i * pageHeight * (imgProps.width / pdfWidth));
+          pdf.addImage(imgData, 'PNG', 0, y, pdfWidth, pdfHeight);
+          if (i < totalPages - 1) pdf.addPage();
+        }
+      } else {
+        pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
+      }
+
+      pdf.save('surat_rekomendasi.pdf');
+    }
+
+    renderPreview();
+  </script>
+</body>
+
+</html>
